@@ -1,5 +1,6 @@
 .gradle/
 .gradle-user/
+.gradle-clean/
 build/
 out/
 *.iml
@@ -11,3 +12,4 @@ run/
 FILE_MANIFEST.txt
 libs/*.jar
 upload/
+web-bridge/.env

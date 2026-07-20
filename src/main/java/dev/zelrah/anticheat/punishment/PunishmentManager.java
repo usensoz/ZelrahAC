@@ -30,9 +30,12 @@ public final class PunishmentManager {
         else if (setback && violation.confidence() >= plan.setbackConfidence()) executor.setback(violation.playerId());
     }
 
-    public void force(UUID playerId, String playerName) {
+    public boolean force(UUID playerId, String playerName) {
+        if (mode != PunishmentMode.ACTIVE) return false;
         PunishmentPlan plan = plans.get(CheckCategory.COMBAT);
-        if (plan != null) executor.command(plan.command().replace("%player%", playerName));
+        if (plan == null) return false;
+        executor.command(plan.command().replace("%player%", playerName));
+        return true;
     }
 
     public PunishmentMode mode() { return mode; }

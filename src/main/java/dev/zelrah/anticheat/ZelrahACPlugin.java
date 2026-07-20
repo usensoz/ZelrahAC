@@ -10,6 +10,7 @@ import dev.zelrah.anticheat.evidence.EvidenceService;
 import dev.zelrah.anticheat.exemption.ExemptionManager;
 import dev.zelrah.anticheat.message.MessageService;
 import dev.zelrah.anticheat.metrics.CheckProfiler;
+import dev.zelrah.anticheat.moderation.*;
 import dev.zelrah.anticheat.packet.*;
 import dev.zelrah.anticheat.platform.*;
 import dev.zelrah.anticheat.punishment.*;
@@ -47,6 +48,8 @@ public final class ZelrahACPlugin extends JavaPlugin {
     private AlertManager alerts;
     private PunishmentManager punishments;
     private ViolationRepository repository = new NoopViolationRepository();
+    private ModerationRepository moderationRepository = new NoopModerationRepository();
+    private ModerationService moderation;
     private ReplayPlaybackManager replayPlayback;
     private ServerTickMonitor tickMonitor;
     private ZelrahACApi api;
@@ -67,12 +70,14 @@ public final class ZelrahACPlugin extends JavaPlugin {
         punishments = new PunishmentManager(new BukkitPunishmentExecutor(this, sessions));
         applyRuntime(runtime);
         initializeRepository(runtime);
+        initializeModeration(runtime);
         violationService.addListener(this::handleViolation);
 
         packetAdapter = new PacketEventsAdapter(pipeline, sessions, sequences);
         packetAdapter.register();
         playerListener = new PlayerStateListener(sessions, pipeline, sequences);
         getServer().getPluginManager().registerEvents(playerListener, this);
+        getServer().getPluginManager().registerEvents(new ModerationListener(this, moderation), this);
         for (Player player : getServer().getOnlinePlayers()) playerListener.create(player);
 
         BedrockDetector bedrock = new BedrockDetector(getServer().getPluginManager(), runtime.bedrockPrefix());
@@ -103,6 +108,20 @@ public final class ZelrahACPlugin extends JavaPlugin {
             getLogger().log(Level.SEVERE, "Database unavailable; violation persistence is disabled", exception);
             repository = new NoopViolationRepository();
         }
+    }
+
+    private void initializeModeration(RuntimeConfig runtime) {
+        try {
+            File sqlite = new File(getDataFolder(), "zelrahac.db");
+            JdbcModerationRepository jdbc = new JdbcModerationRepository(runtime.database(), sqlite.getAbsolutePath(), getLogger());
+            jdbc.start();
+            moderationRepository = jdbc;
+        } catch (Exception exception) {
+            getLogger().log(Level.SEVERE, "Database unavailable; moderation persistence is disabled", exception);
+            moderationRepository = new NoopModerationRepository();
+        }
+        moderation = new ModerationService(moderationRepository);
+        moderation.load();
     }
 
     private void handleViolation(Violation violation) {
@@ -159,6 +178,7 @@ public final class ZelrahACPlugin extends JavaPlugin {
         if (api != null) ZelrahACProvider.unregister(api);
         if (sessions != null) sessions.clear();
         repository.close();
+        moderationRepository.close();
         webhook.close();
     }
 
@@ -174,4 +194,5 @@ public final class ZelrahACPlugin extends JavaPlugin {
     public CheckProfiler profiler() { return profiler; }
     public ServerTickMonitor tickMonitor() { return tickMonitor; }
     public PacketFirewallService firewall() { return firewall; }
+    public ModerationService moderation() { return moderation; }
 }

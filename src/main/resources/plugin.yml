@@ -19,11 +19,17 @@ permissions:
       zelrahac.alerts: true
       zelrahac.verbose: true
       zelrahac.inspect: true
+      zelrahac.moderation: true
+      zelrahac.rcon: true
   zelrahac.alerts:
     default: op
   zelrahac.verbose:
     default: op
   zelrahac.inspect:
+    default: op
+  zelrahac.moderation:
+    default: op
+  zelrahac.rcon:
     default: op
   zelrahac.bypass:
     default: false

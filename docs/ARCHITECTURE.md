@@ -30,8 +30,10 @@ Checks receive processed snapshots through `CheckContext`. They never query the 
 - Bukkit world/entity reads: main thread only, in `WorldSampler` and Bukkit listeners.
 - Alerts, kicks, setbacks, and console commands: main thread only.
 - JDBC writes: single async writer; shutdown waits for the queue to flush.
+- Moderation login/chat decisions: lock-free in-memory lookup; punishment audit writes use a separate bounded JDBC worker.
 - JDBC reads requested by a command: async, with output returned to the main thread.
 - Webhooks: JDK asynchronous HTTP client.
+- Website control: a separate allowlisted backend translates authenticated HTTPS requests into RCON commands; no arbitrary console endpoint exists.
 
 ## Load shedding and bounded resources
 

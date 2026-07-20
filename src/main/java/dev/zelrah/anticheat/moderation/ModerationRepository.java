@@ -1,0 +1,16 @@
+package dev.zelrah.anticheat.moderation;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+public interface ModerationRepository extends AutoCloseable {
+    void start() throws Exception;
+    List<ModerationEntry> loadActive(Instant now);
+    List<ModerationEntry> history(UUID playerId, int limit);
+    void save(ModerationEntry entry);
+    void revoke(UUID playerId, PunishmentType type, Instant revokedAt, String actor);
+    boolean flush(Duration timeout);
+    @Override void close();
+}

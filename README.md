@@ -83,6 +83,9 @@ Every subtype is a separate class and owns its own buffer and violation level. S
 - `/zelrahac debug`
 - `/zelrahac performance`
 - `/zelrahac punish <player>`
+- `/zelrahac tempban <player> <duration> <reason>`
+- `/zelrahac tempmute <player> <duration> <reason>`
+- `/zelrahac unban|unmute|history <player>`
 
 `replay` consumes the recorded packet timeline at its original cadence and shows the reviewing staff member the reconstructed movement stream. It does not create a server-side fake player entity.
 
@@ -126,6 +129,17 @@ Paper profiler under real traffic.
 ## Storage and privacy
 
 SQLite is the default. MySQL can be selected in `config.yml`. Violation writes are serialized through one daemon worker and flushed during shutdown. ZelrahAC sends no data unless an administrator explicitly configures a webhook URL. There is no telemetry.
+
+Temporary bans and mutes are UUID-based and stored in the `zelrah_punishments` table in the same configured
+SQLite/MySQL database. Active entries are cached in memory, so login and chat checks do not query JDBC on the hot
+path. `/zelrahac punish` cannot execute while the anticheat is in `SHADOW` or `LEARNING` mode.
+
+## Website and RCON bridge
+
+`web-bridge/` contains a dependency-free Node.js backend for site integration. The browser must never receive the
+RCON password or bridge API key. Keep Minecraft RCON firewalled, run the bridge on loopback or a private network,
+and let the authenticated website backend proxy only the allowlisted endpoints. Setup and endpoint documentation
+is in [`web-bridge/README.md`](web-bridge/README.md).
 
 ## Tests
 

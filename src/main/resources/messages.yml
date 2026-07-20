@@ -4,6 +4,8 @@ help: |-
   <gray>/zelrahac check <check> <on/off></gray>
   <gray>/zelrahac profile|inspect|replay|violations <player></gray>
   <gray>/zelrahac exempt <player> <10s|5m|1h|1d></gray>
+  <gray>/zelrahac tempban|tempmute <player> <duration> <reason></gray>
+  <gray>/zelrahac unban|unmute|history <player></gray>
   <gray>/zelrahac reload|debug|performance|punish</gray>
 no-permission: '<red>You do not have permission.</red>'
 unknown-command: '<red>Unknown subcommand.</red>'
@@ -31,3 +33,10 @@ debug: '<gray>players=%players% mode=%mode% TPS=%tps% firewall-allowed=%allowed%
 performance-header: '<gold>Check profiler (nanoseconds):</gold>'
 performance-line: '<gray>%check% avg=%average% max=%maximum% calls=%calls%</gray>'
 punished: '<green>Configured punishment command executed for %player%.</green>'
+punish-shadow-blocked: '<yellow>Punishment for %player% was blocked because mode is not ACTIVE.</yellow>'
+usage-tempban: '<red>Usage: /zelrahac tempban <player> <10m|1h|7d> <reason></red>'
+usage-tempmute: '<red>Usage: /zelrahac tempmute <player> <10m|1h|7d> <reason></red>'
+moderation-applied: '<green>%type% applied to %player% for %duration%: %reason%</green>'
+moderation-revoked: '<green>%type% update for %player%: %state%.</green>'
+moderation-history: '<gold>%player%</gold> <gray>moderation history (%count%):</gray>'
+moderation-history-line: '<dark_gray>-</dark_gray> <white>%type%</white> <gray>active=%active% actor=%actor% reason=%reason%</gray>'
