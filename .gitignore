@@ -1,0 +1,13 @@
+.gradle/
+.gradle-user/
+build/
+out/
+*.iml
+.idea/
+run/
+*.db
+*.db-journal
+*.zip
+FILE_MANIFEST.txt
+libs/*.jar
+upload/

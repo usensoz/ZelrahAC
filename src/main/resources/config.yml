@@ -1,0 +1,41 @@
+# SHADOW records flags but never executes punishment actions.
+# LEARNING records statistics without declaring players guilty.
+# ACTIVE enables the actions configured in punishments.yml.
+mode: SHADOW
+
+webhook:
+  url: ''
+
+database:
+  type: SQLITE
+  host: 127.0.0.1
+  port: 3306
+  database: zelrahac
+  username: root
+  password: ''
+  use-ssl: false
+
+bedrock:
+  username-prefix: '.'
+
+# Packet floods are stopped before wrapper allocation and check processing. Defaults are deliberately
+# well above legitimate client traffic so unstable connections are not treated as cheating.
+firewall:
+  enabled: true
+  rates:
+    global-per-second: 900
+    movement-per-second: 160
+    combat-per-second: 120
+    interaction-per-second: 180
+    inventory-per-second: 160
+    payload-per-second: 40
+    chat-per-second: 40
+    other-per-second: 500
+    burst-multiplier: 1.5
+  payload:
+    maximum-plugin-message-bytes: 32767
+    maximum-book-characters: 50000
+    maximum-sign-characters: 2000
+    maximum-command-characters: 2048
+  validation:
+    maximum-coordinate: 30000000

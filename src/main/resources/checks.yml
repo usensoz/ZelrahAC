@@ -1,0 +1,398 @@
+# Every subtype owns an independent buffer and violation level.
+checks:
+  speed-a:
+    enabled: true
+    punishable: false
+    setback: true
+    threshold: 8.0
+    buffer: 12.0
+    decay: 0.08
+    minimum-tps: 18.5
+    maximum-ping: 350
+  speed-b:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 9.0
+    buffer: 12.0
+    decay: 0.08
+    minimum-tps: 18.5
+    maximum-ping: 350
+  fly-a:
+    enabled: true
+    punishable: false
+    setback: true
+    threshold: 7.0
+    buffer: 12.0
+    decay: 0.08
+    minimum-tps: 18.5
+    maximum-ping: 350
+  fly-b:
+    enabled: true
+    punishable: false
+    setback: true
+    threshold: 9.0
+    buffer: 12.0
+    decay: 0.08
+    minimum-tps: 18.5
+    maximum-ping: 350
+  airjump-a:
+    enabled: true
+    punishable: false
+    setback: true
+    threshold: 5.0
+    buffer: 10.0
+    decay: 0.10
+    minimum-tps: 18.5
+    maximum-ping: 350
+  nofall-a:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 8.0
+    buffer: 12.0
+    decay: 0.08
+    minimum-tps: 18.5
+    maximum-ping: 350
+  jesus-a:
+    enabled: true
+    punishable: false
+    setback: true
+    threshold: 9.0
+    buffer: 12.0
+    decay: 0.08
+    minimum-tps: 18.5
+    maximum-ping: 350
+  step-a:
+    enabled: true
+    punishable: false
+    setback: true
+    threshold: 6.0
+    buffer: 10.0
+    decay: 0.10
+    minimum-tps: 18.5
+    maximum-ping: 350
+  spider-a:
+    enabled: true
+    punishable: false
+    setback: true
+    threshold: 8.0
+    buffer: 12.0
+    decay: 0.08
+    minimum-tps: 18.5
+    maximum-ping: 350
+  phase-a:
+    enabled: true
+    punishable: false
+    setback: true
+    threshold: 7.0
+    buffer: 12.0
+    decay: 0.08
+    minimum-tps: 18.5
+    maximum-ping: 350
+  glide-a:
+    enabled: true
+    punishable: false
+    setback: true
+    threshold: 10.0
+    buffer: 14.0
+    decay: 0.08
+    minimum-tps: 18.5
+    maximum-ping: 350
+  fastclimb-a:
+    enabled: true
+    punishable: false
+    setback: true
+    threshold: 7.0
+    buffer: 11.0
+    decay: 0.10
+    minimum-tps: 18.5
+    maximum-ping: 350
+  strafe-a:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 10.0
+    buffer: 14.0
+    decay: 0.08
+    minimum-tps: 18.5
+    maximum-ping: 350
+  invalidmove-a:
+    enabled: true
+    punishable: false
+    setback: true
+    threshold: 1.0
+    buffer: 10.0
+    decay: 0.0
+    minimum-tps: 1.0
+    maximum-ping: 5000
+  groundspoof-a:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 10.0
+    buffer: 14.0
+    decay: 0.08
+    minimum-tps: 18.5
+    maximum-ping: 350
+  vehiclemove-a:
+    enabled: true
+    punishable: false
+    setback: true
+    threshold: 6.0
+    buffer: 10.0
+    decay: 0.10
+    minimum-tps: 18.0
+    maximum-ping: 400
+  elytra-a:
+    enabled: true
+    punishable: false
+    setback: true
+    threshold: 8.0
+    buffer: 12.0
+    decay: 0.08
+    minimum-tps: 18.0
+    maximum-ping: 400
+  killaura-a:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 10.0
+    buffer: 14.0
+    decay: 0.06
+    minimum-tps: 18.5
+    maximum-ping: 350
+  aimassist-a:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 12.0
+    buffer: 16.0
+    decay: 0.05
+    minimum-tps: 18.5
+    maximum-ping: 300
+  aimbot-a:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 7.0
+    buffer: 12.0
+    decay: 0.08
+    minimum-tps: 18.5
+    maximum-ping: 300
+  reach-a:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 8.0
+    buffer: 12.0
+    decay: 0.06
+    minimum-tps: 18.5
+    maximum-ping: 300
+  hitbox-a:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 10.0
+    buffer: 14.0
+    decay: 0.06
+    minimum-tps: 18.5
+    maximum-ping: 300
+  criticals-a:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 10.0
+    buffer: 14.0
+    decay: 0.08
+    minimum-tps: 18.5
+    maximum-ping: 350
+  autoclicker-a:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 12.0
+    buffer: 16.0
+    decay: 0.04
+    minimum-tps: 18.0
+    maximum-ping: 350
+  autoclicker-b:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 12.0
+    buffer: 16.0
+    decay: 0.04
+    minimum-tps: 18.0
+    maximum-ping: 350
+  multiaura-a:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 5.0
+    buffer: 10.0
+    decay: 0.10
+    minimum-tps: 18.0
+    maximum-ping: 350
+  noswing-a:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 12.0
+    buffer: 16.0
+    decay: 0.08
+    minimum-tps: 18.0
+    maximum-ping: 400
+  keepsprint-a:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 12.0
+    buffer: 16.0
+    decay: 0.05
+    minimum-tps: 18.5
+    maximum-ping: 300
+  velocity-a:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 10.0
+    buffer: 14.0
+    decay: 0.06
+    minimum-tps: 18.5
+    maximum-ping: 300
+  antiknockback-a:
+    enabled: true
+    punishable: false
+    setback: true
+    threshold: 8.0
+    buffer: 12.0
+    decay: 0.06
+    minimum-tps: 18.5
+    maximum-ping: 300
+  fastbow-a:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 8.0
+    buffer: 12.0
+    decay: 0.08
+    minimum-tps: 18.0
+    maximum-ping: 400
+  badpackets-a:
+    enabled: true
+    punishable: false
+    setback: true
+    threshold: 1.0
+    buffer: 10.0
+    decay: 0.0
+    minimum-tps: 1.0
+    maximum-ping: 5000
+  timer-a:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 10.0
+    buffer: 14.0
+    decay: 0.05
+    minimum-tps: 18.0
+    maximum-ping: 250
+  blink-a:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 10.0
+    buffer: 14.0
+    decay: 0.05
+    minimum-tps: 18.0
+    maximum-ping: 300
+  pingspoof-a:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 9.0
+    buffer: 13.0
+    decay: 0.05
+    minimum-tps: 18.0
+    maximum-ping: 5000
+  inventorymove-a:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 12.0
+    buffer: 16.0
+    decay: 0.06
+    minimum-tps: 18.0
+    maximum-ping: 400
+  fastuse-a:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 9.0
+    buffer: 13.0
+    decay: 0.08
+    minimum-tps: 18.0
+    maximum-ping: 400
+  fastplace-a:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 10.0
+    buffer: 14.0
+    decay: 0.08
+    minimum-tps: 18.0
+    maximum-ping: 400
+  fastbreak-a:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 8.0
+    buffer: 12.0
+    decay: 0.08
+    minimum-tps: 18.0
+    maximum-ping: 400
+  scaffold-a:
+    enabled: true
+    punishable: false
+    setback: true
+    threshold: 10.0
+    buffer: 14.0
+    decay: 0.06
+    minimum-tps: 18.5
+    maximum-ping: 350
+  tower-a:
+    enabled: true
+    punishable: false
+    setback: true
+    threshold: 9.0
+    buffer: 13.0
+    decay: 0.08
+    minimum-tps: 18.5
+    maximum-ping: 350
+  noslow-a:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 11.0
+    buffer: 15.0
+    decay: 0.06
+    minimum-tps: 18.5
+    maximum-ping: 350
+  regen-a:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 8.0
+    buffer: 12.0
+    decay: 0.08
+    minimum-tps: 18.0
+    maximum-ping: 400
+  impossibleactions-a:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 8.0
+    buffer: 12.0
+    decay: 0.08
+    minimum-tps: 18.0
+    maximum-ping: 400

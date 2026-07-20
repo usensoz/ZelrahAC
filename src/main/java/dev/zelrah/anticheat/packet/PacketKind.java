@@ -1,0 +1,26 @@
+package dev.zelrah.anticheat.packet;
+
+public enum PacketKind {
+    MOVE,
+    ROTATION,
+    MOVE_ROTATION,
+    FLYING,
+    ATTACK,
+    SWING,
+    BLOCK_PLACE,
+    BLOCK_DIG,
+    USE_ITEM,
+    INVENTORY_CLICK,
+    INVENTORY_CLOSE,
+    ENTITY_ACTION,
+    TRANSACTION_RESPONSE,
+    KEEP_ALIVE_RESPONSE,
+    SERVER_TELEPORT,
+    SERVER_VELOCITY,
+    SERVER_EXPLOSION,
+    SERVER_HEALTH,
+    WORLD_CHANGE,
+    VEHICLE_MOVE,
+    RELEASE_USE_ITEM,
+    BOW_SHOT
+}

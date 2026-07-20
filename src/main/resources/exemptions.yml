@@ -1,0 +1,8 @@
+windows:
+  join-ms: 2000
+  teleport-ms: 1500
+  world-change-ms: 2000
+network:
+  maximum-packet-loss: 0.15
+bedrock:
+  exempt-incompatible-checks: true

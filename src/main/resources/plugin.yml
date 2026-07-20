@@ -1,0 +1,31 @@
+name: ZelrahAC
+version: '${version}'
+main: dev.zelrah.anticheat.ZelrahACPlugin
+description: Packet-first, false-positive-aware Minecraft anticheat
+author: Zelrah
+website: https://zelrah.dev
+load: POSTWORLD
+depend: [packetevents]
+softdepend: [floodgate, Geyser-Spigot]
+commands:
+  zelrahac:
+    description: ZelrahAC administration
+    usage: /zelrahac
+    aliases: [zac]
+permissions:
+  zelrahac.admin:
+    default: op
+    children:
+      zelrahac.alerts: true
+      zelrahac.verbose: true
+      zelrahac.inspect: true
+  zelrahac.alerts:
+    default: op
+  zelrahac.verbose:
+    default: op
+  zelrahac.inspect:
+    default: op
+  zelrahac.bypass:
+    default: false
+  zelrahac.bypass.*:
+    default: false

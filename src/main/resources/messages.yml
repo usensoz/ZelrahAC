@@ -1,0 +1,33 @@
+help: |-
+  <dark_gray>----- <gold>ZelrahAC</gold> -----</dark_gray>
+  <gray>/zelrahac alerts|verbose</gray>
+  <gray>/zelrahac check <check> <on/off></gray>
+  <gray>/zelrahac profile|inspect|replay|violations <player></gray>
+  <gray>/zelrahac exempt <player> <10s|5m|1h|1d></gray>
+  <gray>/zelrahac reload|debug|performance|punish</gray>
+no-permission: '<red>You do not have permission.</red>'
+unknown-command: '<red>Unknown subcommand.</red>'
+toggle: '<gray>%feature% is now <yellow>%state%</yellow>.</gray>'
+usage-check: '<red>Usage: /zelrahac check <check> <on/off></red>'
+usage-player: '<red>This command requires an online player name.</red>'
+usage-exempt: '<red>Usage: /zelrahac exempt <player> <10s|5m|1h|1d></red>'
+check-not-found: '<red>Check %check% was not found.</red>'
+check-updated: '<green>Updated %count% %check% check(s): %state%.</green>'
+player-not-found: '<red>That player has no active ZelrahAC session.</red>'
+profile-header: '<gold>%player%</gold> <gray>risk=%risk% ping=%ping%ms TPS=%tps%</gray>'
+profile-gameplay: '<dark_gray>-</dark_gray> <aqua>play</aqua> <gray>%style% move=%move%/s action=%actions%/s hit=%attacks%/s place=%place%/s dig=%dig%/s distance=%distance%/s</gray>'
+profile-network: '<dark_gray>-</dark_gray> <aqua>network</aqua> <gray>jitter=%jitter%ms loss=%loss%% timer=%timer%x move=%pps%/s reliable=%reliable% burst=%burst%</gray>'
+profile-firewall: '<dark_gray>-</dark_gray> <aqua>firewall</aqua> <gray>ok=%accepted% rate=%rate% invalid=%invalid% oversized=%oversized% last=%reason%</gray>'
+profile-check: '<dark_gray>-</dark_gray> <white>%check%</white> <gray>buffer=%buffer% VL=%vl%</gray>'
+inspect-toggle: '<gray>Live inspection for <yellow>%player%</yellow>: %state%.</gray>'
+replay-empty: '<red>No evidence snapshot is available.</red>'
+replay-started: '<green>Replaying %packets% packets captured for %player%.</green>'
+violations-header: '<gold>%player%</gold> <gray>stored violations (%count%):</gray>'
+violation-line: '<dark_gray>-</dark_gray> <white>%check%</white> <gray>VL=%vl% confidence=%confidence%%% risk=%risk%</gray>'
+invalid-duration: '<red>Invalid duration. Use s, m, h or d.</red>'
+exempted: '<green>%player% is exempt for %duration%.</green>'
+reloaded: '<green>Configurations reloaded without resetting player sessions.</green>'
+debug: '<gray>players=%players% mode=%mode% TPS=%tps% firewall-allowed=%allowed% firewall-blocked=%blocked%</gray>'
+performance-header: '<gold>Check profiler (nanoseconds):</gold>'
+performance-line: '<gray>%check% avg=%average% max=%maximum% calls=%calls%</gray>'
+punished: '<green>Configured punishment command executed for %player%.</green>'

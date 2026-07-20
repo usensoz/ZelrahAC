@@ -1,0 +1,20 @@
+# Only used when config.yml mode is ACTIVE. Shadow mode is the safe default.
+ladders:
+  movement:
+    setback-confidence: 75
+    kick-risk: 92.0
+    kick-message: '<red>Unfair movement was detected.</red>'
+    command-risk: 97.0
+    command: 'ban %player% Unfair Movement'
+  combat:
+    setback-confidence: 80
+    kick-risk: 90.0
+    kick-message: '<red>Unfair combat was detected.</red>'
+    command-risk: 95.0
+    command: 'ban %player% Unfair Combat'
+  player:
+    setback-confidence: 85
+    kick-risk: 93.0
+    kick-message: '<red>Invalid client behaviour was detected.</red>'
+    command-risk: 98.0
+    command: 'ban %player% Invalid Client Behaviour'
