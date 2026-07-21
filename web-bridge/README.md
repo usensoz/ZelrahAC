@@ -17,5 +17,7 @@ Endpoints:
 - `GET /health`
 - `GET /api/server/status`
 - `GET /api/player/:name`
+- `GET /api/database/stats`
+- `POST /api/database/cleanup`
 - `POST /api/moderation/apply` with `{ "type":"ban|mute", "player":"Name", "duration":"1h", "reason":"..." }`
 - `POST /api/moderation/revoke` with `{ "type":"ban|mute", "player":"Name" }`

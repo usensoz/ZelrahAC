@@ -134,6 +134,11 @@ Temporary bans and mutes are UUID-based and stored in the `zelrah_punishments` t
 SQLite/MySQL database. Active entries are cached in memory, so login and chat checks do not query JDBC on the hot
 path. `/zelrahac punish` cannot execute while the anticheat is in `SHADOW` or `LEARNING` mode.
 
+Database retention is bounded by both age and row count. Defaults retain violations for 30 days and inactive
+moderation history for 180 days, with hard caps of 250,000 and 50,000 rows. Cleanup runs asynchronously every six
+hours in small batches, expires stale punishments, checkpoints SQLite WAL, and never deletes active punishments.
+Use `/zelrahac dbstats` for row/size information and `/zelrahac dbcleanup` for an immediate asynchronous pass.
+
 ## Website and RCON bridge
 
 `web-bridge/` contains a dependency-free Node.js backend for site integration. The browser must never receive the

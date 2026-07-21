@@ -13,6 +13,8 @@ import dev.zelrah.anticheat.processor.LatencySnapshot;
 import dev.zelrah.anticheat.security.PacketFirewallSnapshot;
 import dev.zelrah.anticheat.replay.ReplaySession;
 import dev.zelrah.anticheat.storage.StoredViolation;
+import dev.zelrah.anticheat.storage.DatabaseCleanupResult;
+import dev.zelrah.anticheat.storage.DatabaseStats;
 import org.bukkit.command.*;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Player;
@@ -50,6 +52,8 @@ public final class ZelrahCommand implements CommandExecutor, TabCompleter {
             case "unmute" -> revoke(sender, args, PunishmentType.MUTE);
             case "history" -> moderationHistory(sender, args);
             case "rcon" -> rcon(sender, args);
+            case "dbstats" -> databaseStats(sender);
+            case "dbcleanup" -> databaseCleanup(sender);
             default -> plugin.messages().send(sender, "unknown-command");
         }
         return true;
@@ -248,7 +252,51 @@ public final class ZelrahCommand implements CommandExecutor, TabCompleter {
                     + ",\"ping\":" + format(session.latency().current().pingMillis()) + "}");
             return;
         }
+        if (args.length == 2 && args[1].equalsIgnoreCase("dbstats")) {
+            DatabaseStats stats = plugin.databaseMaintenance().cachedStats();
+            sender.sendMessage("ZELRAH_JSON {\"ok\":true,\"violations\":" + stats.violations()
+                    + ",\"punishments\":" + stats.punishments() + ",\"activePunishments\":" + stats.activePunishments()
+                    + ",\"bytes\":" + stats.fileBytes() + ",\"deleted\":" + stats.totalDeleted()
+                    + ",\"running\":" + stats.cleanupRunning() + "}");
+            return;
+        }
+        if (args.length == 2 && args[1].equalsIgnoreCase("dbcleanup")) {
+            plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> plugin.databaseMaintenance().cleanup());
+            sender.sendMessage("ZELRAH_JSON {\"ok\":true,\"accepted\":true}");
+            return;
+        }
         sender.sendMessage("ZELRAH_JSON {\"ok\":false,\"error\":\"USAGE\"}");
+    }
+
+    private void databaseStats(CommandSender sender) {
+        if (!allowed(sender, "zelrahac.admin")) return;
+        plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
+            DatabaseStats stats = plugin.databaseMaintenance().stats();
+            plugin.getServer().getScheduler().runTask(plugin, () -> plugin.messages().send(sender, "database-stats", Map.of(
+                    "violations", Long.toString(stats.violations()), "punishments", Long.toString(stats.punishments()),
+                    "active", Long.toString(stats.activePunishments()), "size", humanBytes(stats.fileBytes()),
+                    "deleted", Long.toString(stats.totalDeleted()), "running", Boolean.toString(stats.cleanupRunning()))));
+        });
+    }
+
+    private void databaseCleanup(CommandSender sender) {
+        if (!allowed(sender, "zelrahac.admin")) return;
+        plugin.messages().send(sender, "database-cleanup-started");
+        plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
+            DatabaseCleanupResult result = plugin.databaseMaintenance().cleanup();
+            plugin.getServer().getScheduler().runTask(plugin, () -> plugin.messages().send(sender, "database-cleanup-finished", Map.of(
+                    "violations", Integer.toString(result.deletedViolations()), "punishments", Integer.toString(result.deletedPunishments()),
+                    "expired", Integer.toString(result.expiredPunishments()), "elapsed", Long.toString(result.elapsedMillis()),
+                    "state", result.skipped() ? "already running" : "completed")));
+        });
+    }
+
+    private static String humanBytes(long bytes) {
+        if (bytes < 0) return "n/a";
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return String.format(Locale.ROOT, "%.1f KiB", bytes / 1024.0);
+        if (bytes < 1024L * 1024 * 1024) return String.format(Locale.ROOT, "%.1f MiB", bytes / (1024.0 * 1024));
+        return String.format(Locale.ROOT, "%.2f GiB", bytes / (1024.0 * 1024 * 1024));
     }
 
     private static String json(String input) {
@@ -267,7 +315,7 @@ public final class ZelrahCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) return filter(List.of("alerts", "verbose", "check", "profile", "inspect", "replay",
                 "violations", "exempt", "reload", "debug", "performance", "punish", "tempban", "tempmute",
-                "unban", "unmute", "history", "rcon"), args[0]);
+                "unban", "unmute", "history", "rcon", "dbstats", "dbcleanup"), args[0]);
         if (args.length == 2 && Set.of("profile", "inspect", "replay", "violations", "exempt", "punish",
                 "tempban", "tempmute", "unban", "unmute", "history").contains(args[0].toLowerCase(Locale.ROOT))) {
             List<String> names = new ArrayList<>();

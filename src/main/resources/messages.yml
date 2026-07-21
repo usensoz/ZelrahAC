@@ -7,6 +7,7 @@ help: |-
   <gray>/zelrahac tempban|tempmute <player> <duration> <reason></gray>
   <gray>/zelrahac unban|unmute|history <player></gray>
   <gray>/zelrahac reload|debug|performance|punish</gray>
+  <gray>/zelrahac dbstats|dbcleanup</gray>
 no-permission: '<red>You do not have permission.</red>'
 unknown-command: '<red>Unknown subcommand.</red>'
 toggle: '<gray>%feature% is now <yellow>%state%</yellow>.</gray>'
@@ -40,3 +41,6 @@ moderation-applied: '<green>%type% applied to %player% for %duration%: %reason%<
 moderation-revoked: '<green>%type% update for %player%: %state%.</green>'
 moderation-history: '<gold>%player%</gold> <gray>moderation history (%count%):</gray>'
 moderation-history-line: '<dark_gray>-</dark_gray> <white>%type%</white> <gray>active=%active% actor=%actor% reason=%reason%</gray>'
+database-stats: '<gray>DB violations=%violations% punishments=%punishments% active=%active% size=%size% deleted-this-session=%deleted% cleanup=%running%</gray>'
+database-cleanup-started: '<yellow>Database cleanup started asynchronously.</yellow>'
+database-cleanup-finished: '<green>Database cleanup %state%: violations=%violations%, punishments=%punishments%, expired=%expired%, elapsed=%elapsed%ms.</green>'

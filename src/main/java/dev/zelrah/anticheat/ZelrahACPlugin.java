@@ -50,6 +50,7 @@ public final class ZelrahACPlugin extends JavaPlugin {
     private ViolationRepository repository = new NoopViolationRepository();
     private ModerationRepository moderationRepository = new NoopModerationRepository();
     private ModerationService moderation;
+    private DatabaseMaintenance databaseMaintenance;
     private ReplayPlaybackManager replayPlayback;
     private ServerTickMonitor tickMonitor;
     private ZelrahACApi api;
@@ -87,6 +88,11 @@ public final class ZelrahACPlugin extends JavaPlugin {
         getServer().getScheduler().runTaskTimer(this, new WorldSampler(this, sessions, bedrock), 1L, 1L);
         getServer().getScheduler().runTaskTimer(this, new LatencySynchronizer(this, sessions), 20L, 20L);
         getServer().getScheduler().runTaskTimer(this, replayPlayback, 1L, 1L);
+        long maintenancePeriod = runtime.retention().cleanupIntervalHours() * 72_000L;
+        getServer().getScheduler().runTaskTimerAsynchronously(this, () -> {
+            databaseMaintenance.cleanup();
+            databaseMaintenance.stats();
+        }, 1_200L, maintenancePeriod);
 
         ZelrahCommand command = new ZelrahCommand(this);
         PluginCommand root = getCommand("zelrahac");
@@ -99,8 +105,8 @@ public final class ZelrahACPlugin extends JavaPlugin {
     }
 
     private void initializeRepository(RuntimeConfig runtime) {
+        File sqlite = new File(getDataFolder(), "zelrahac.db");
         try {
-            File sqlite = new File(getDataFolder(), "zelrahac.db");
             JdbcViolationRepository jdbc = new JdbcViolationRepository(runtime.database(), sqlite.getAbsolutePath(), getLogger());
             jdbc.start();
             repository = jdbc;
@@ -108,6 +114,7 @@ public final class ZelrahACPlugin extends JavaPlugin {
             getLogger().log(Level.SEVERE, "Database unavailable; violation persistence is disabled", exception);
             repository = new NoopViolationRepository();
         }
+        databaseMaintenance = new DatabaseMaintenance(runtime.database(), runtime.retention(), sqlite.getAbsolutePath(), getLogger());
     }
 
     private void initializeModeration(RuntimeConfig runtime) {
@@ -195,4 +202,5 @@ public final class ZelrahACPlugin extends JavaPlugin {
     public ServerTickMonitor tickMonitor() { return tickMonitor; }
     public PacketFirewallService firewall() { return firewall; }
     public ModerationService moderation() { return moderation; }
+    public DatabaseMaintenance databaseMaintenance() { return databaseMaintenance; }
 }

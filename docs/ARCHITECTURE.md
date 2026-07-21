@@ -34,6 +34,7 @@ Checks receive processed snapshots through `CheckContext`. They never query the 
 - JDBC reads requested by a command: async, with output returned to the main thread.
 - Webhooks: JDK asynchronous HTTP client.
 - Website control: a separate allowlisted backend translates authenticated HTTPS requests into RCON commands; no arbitrary console endpoint exists.
+- Database lifecycle: age retention and hard row ceilings are enforced in bounded asynchronous batches; active punishments are excluded from deletion.
 
 ## Load shedding and bounded resources
 

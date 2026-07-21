@@ -1,6 +1,7 @@
 .gradle/
 .gradle-user/
 .gradle-clean/
+.gradle-verify/
 build/
 out/
 *.iml

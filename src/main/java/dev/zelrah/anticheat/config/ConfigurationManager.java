@@ -3,6 +3,7 @@ package dev.zelrah.anticheat.config;
 import dev.zelrah.anticheat.check.CheckSettings;
 import dev.zelrah.anticheat.punishment.PunishmentMode;
 import dev.zelrah.anticheat.storage.DatabaseConfig;
+import dev.zelrah.anticheat.storage.DatabaseRetentionPolicy;
 import dev.zelrah.anticheat.exemption.ExemptionPolicy;
 import dev.zelrah.anticheat.check.CheckCategory;
 import dev.zelrah.anticheat.punishment.PunishmentPlan;
@@ -46,7 +47,15 @@ public final class ConfigurationManager {
                 config.getString("database.database", "zelrahac"), config.getString("database.username", "root"),
                 config.getString("database.password", ""), config.getBoolean("database.use-ssl", false));
         runtime = new RuntimeConfig(mode, readPunishmentPlans(punishments), config.getString("webhook.url", ""),
-                database, config.getString("bedrock.username-prefix", "."),
+                database, new DatabaseRetentionPolicy(
+                        boundedInt(config, "database.retention.violations-days", 30, 1, 3650),
+                        boundedInt(config, "database.retention.moderation-days", 180, 1, 3650),
+                        boundedInt(config, "database.retention.cleanup-interval-hours", 6, 1, 168),
+                        boundedInt(config, "database.retention.batch-size", 500, 50, 5000),
+                        boundedInt(config, "database.retention.maximum-deletes-per-run", 10000, 100, 100000),
+                        boundedInt(config, "database.retention.maximum-violation-rows", 250000, 1000, 10000000),
+                        boundedInt(config, "database.retention.maximum-punishment-rows", 50000, 1000, 1000000)),
+                config.getString("bedrock.username-prefix", "."),
                 new ExemptionPolicy(
                         boundedInt(exemptionYaml, "windows.join-ms", 2000, 0, 30000),
                         boundedInt(exemptionYaml, "windows.teleport-ms", 1500, 0, 30000),

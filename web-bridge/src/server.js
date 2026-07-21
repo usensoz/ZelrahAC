@@ -103,6 +103,12 @@ const server = http.createServer(async (request, response) => {
     if (request.url === '/api/server/status' && request.method === 'GET') {
       return send(response, 200, result(await rcon.execute('zelrahac rcon status')));
     }
+    if (request.url === '/api/database/stats' && request.method === 'GET') {
+      return send(response, 200, result(await rcon.execute('zelrahac rcon dbstats')));
+    }
+    if (request.url === '/api/database/cleanup' && request.method === 'POST') {
+      return send(response, 202, result(await rcon.execute('zelrahac rcon dbcleanup')));
+    }
     if (request.url?.startsWith('/api/player/') && request.method === 'GET') {
       const name = decodeURIComponent(request.url.slice('/api/player/'.length));
       if (!NAME.test(name)) return send(response, 400, { ok: false, error: 'INVALID_PLAYER' });
