@@ -6,12 +6,18 @@ author: Zelrah
 website: https://zelrah.dev
 load: POSTWORLD
 depend: [packetevents]
-softdepend: [floodgate, Geyser-Spigot]
+softdepend: [floodgate, Geyser-Spigot, CombatLogX]
 commands:
   zelrahac:
     description: ZelrahAC administration
     usage: /zelrahac
     aliases: [zac]
+  mute:
+    description: Temporarily mute a player using ZelrahAC moderation
+    usage: /mute <player> <duration> <reason>
+  unmute:
+    description: Remove a ZelrahAC mute
+    usage: /unmute <player>
 permissions:
   zelrahac.admin:
     default: op
@@ -20,6 +26,7 @@ permissions:
       zelrahac.verbose: true
       zelrahac.inspect: true
       zelrahac.moderation: true
+      zelrahac.chat.alerts: true
       zelrahac.rcon: true
   zelrahac.alerts:
     default: op
@@ -29,8 +36,37 @@ permissions:
     default: op
   zelrahac.moderation:
     default: op
+    children:
+      zelrahac.ban: true
+      zelrahac.tempban: true
+      zelrahac.unban: true
+      zelrahac.tempmute: true
+      zelrahac.mute: true
+      zelrahac.unmute: true
+      zelrahac.kick: true
+      zelrahac.history: true
+  zelrahac.ban:
+    default: op
+  zelrahac.tempban:
+    default: op
+  zelrahac.unban:
+    default: op
+  zelrahac.tempmute:
+    default: op
+  zelrahac.mute:
+    default: op
+  zelrahac.unmute:
+    default: op
+  zelrahac.kick:
+    default: op
+  zelrahac.history:
+    default: op
   zelrahac.rcon:
     default: op
+  zelrahac.chat.alerts:
+    default: op
+  zelrahac.chat.bypass:
+    default: false
   zelrahac.bypass:
     default: false
   zelrahac.bypass.*:

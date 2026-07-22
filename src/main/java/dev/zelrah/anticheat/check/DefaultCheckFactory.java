@@ -17,7 +17,7 @@ public final class DefaultCheckFactory implements CheckFactory {
 
     @Override
     public List<Check> createChecks() {
-        List<Check> checks = new ArrayList<>(48);
+        List<Check> checks = new ArrayList<>(56);
         checks.add(new SpeedA()); checks.add(new SpeedB());
         checks.add(new FlyA()); checks.add(new FlyB());
         checks.add(new AirJumpA()); checks.add(new NoFallA()); checks.add(new JesusA());
@@ -25,9 +25,11 @@ public final class DefaultCheckFactory implements CheckFactory {
         checks.add(new FastClimbA()); checks.add(new StrafeA()); checks.add(new InvalidMoveA());
         checks.add(new GroundSpoofA()); checks.add(new VehicleMoveA()); checks.add(new ElytraA());
 
-        checks.add(new KillAuraA()); checks.add(new AimAssistA()); checks.add(new AimbotA());
-        checks.add(new ReachA()); checks.add(new HitBoxA()); checks.add(new CriticalsA());
-        checks.add(new AutoClickerA()); checks.add(new AutoClickerB()); checks.add(new MultiAuraA());
+        checks.add(new KillAuraA()); checks.add(new KillAuraB());
+        checks.add(new AimAssistA()); checks.add(new AimAssistB()); checks.add(new AimbotA());
+        checks.add(new ReachA()); checks.add(new ReachB()); checks.add(new HitBoxA()); checks.add(new CriticalsA());
+        checks.add(new AutoClickerA()); checks.add(new AutoClickerB()); checks.add(new AutoClickerC());
+        checks.add(new MultiAuraA()); checks.add(new BackTrackA());
         checks.add(new NoSwingA()); checks.add(new KeepSprintA()); checks.add(new VelocityA());
         checks.add(new AntiKnockbackA()); checks.add(new FastBowA());
 

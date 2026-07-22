@@ -9,7 +9,7 @@ import java.util.List;
 public final class ReplayService {
     public ReplaySession create(EvidenceSnapshot snapshot) {
         if (snapshot == null || snapshot.packets().isEmpty()) return new ReplaySession(List.of());
-        long start = snapshot.packets().getFirst().nanoTime();
+        long start = snapshot.packets().get(0).nanoTime();
         List<ReplayFrame> frames = new ArrayList<>(snapshot.packets().size());
         for (PacketFrame packet : snapshot.packets()) frames.add(new ReplayFrame(packet.nanoTime() - start, packet));
         return new ReplaySession(frames);

@@ -6,6 +6,8 @@ import dev.zelrah.anticheat.check.ViolationService;
 import dev.zelrah.anticheat.data.PlayerSession;
 import dev.zelrah.anticheat.data.PlayerSessionManager;
 import dev.zelrah.anticheat.exemption.ExemptionManager;
+import dev.zelrah.anticheat.integration.combatlogx.CombatLogXIntegration;
+import dev.zelrah.anticheat.integration.combatlogx.CombatTagStatus;
 
 import java.time.Duration;
 import java.util.Collection;
@@ -16,11 +18,14 @@ public final class DefaultZelrahACApi implements ZelrahACApi {
     private final PlayerSessionManager sessions;
     private final ExemptionManager exemptions;
     private final ViolationService violations;
+    private final CombatLogXIntegration combatLogX;
 
-    public DefaultZelrahACApi(PlayerSessionManager sessions, ExemptionManager exemptions, ViolationService violations) {
+    public DefaultZelrahACApi(PlayerSessionManager sessions, ExemptionManager exemptions, ViolationService violations,
+                              CombatLogXIntegration combatLogX) {
         this.sessions = sessions;
         this.exemptions = exemptions;
         this.violations = violations;
+        this.combatLogX = combatLogX;
     }
 
     @Override public PlayerSession session(UUID playerId) { return sessions.get(playerId); }
@@ -30,4 +35,5 @@ public final class DefaultZelrahACApi implements ZelrahACApi {
     @Override public void unregisterExemption(String id) { exemptions.unregister(id); }
     @Override public void registerViolationListener(ViolationListener listener) { violations.addListener(listener); }
     @Override public void unregisterViolationListener(ViolationListener listener) { violations.removeListener(listener); }
+    @Override public CombatTagStatus combatStatus(UUID playerId) { return combatLogX.status(playerId); }
 }

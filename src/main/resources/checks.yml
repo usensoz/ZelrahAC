@@ -162,6 +162,15 @@ checks:
     decay: 0.06
     minimum-tps: 18.5
     maximum-ping: 350
+  killaura-b:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 9.0
+    buffer: 14.0
+    decay: 0.06
+    minimum-tps: 18.5
+    maximum-ping: 260
   aimassist-a:
     enabled: true
     punishable: false
@@ -171,6 +180,15 @@ checks:
     decay: 0.05
     minimum-tps: 18.5
     maximum-ping: 300
+  aimassist-b:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 14.0
+    buffer: 18.0
+    decay: 0.04
+    minimum-tps: 18.5
+    maximum-ping: 250
   aimbot-a:
     enabled: true
     punishable: false
@@ -189,6 +207,15 @@ checks:
     decay: 0.06
     minimum-tps: 18.5
     maximum-ping: 300
+  reach-b:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 12.0
+    buffer: 16.0
+    decay: 0.05
+    minimum-tps: 18.5
+    maximum-ping: 250
   hitbox-a:
     enabled: true
     punishable: false
@@ -225,6 +252,15 @@ checks:
     decay: 0.04
     minimum-tps: 18.0
     maximum-ping: 350
+  autoclicker-c:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 14.0
+    buffer: 18.0
+    decay: 0.04
+    minimum-tps: 18.0
+    maximum-ping: 300
   multiaura-a:
     enabled: true
     punishable: false
@@ -234,6 +270,15 @@ checks:
     decay: 0.10
     minimum-tps: 18.0
     maximum-ping: 350
+  backtrack-a:
+    enabled: true
+    punishable: false
+    setback: false
+    threshold: 7.0
+    buffer: 12.0
+    decay: 0.12
+    minimum-tps: 19.0
+    maximum-ping: 180
   noswing-a:
     enabled: true
     punishable: false

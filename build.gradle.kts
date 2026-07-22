@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "dev.zelrah"
-version = "1.2.1"
+version = "1.8.0"
 
 repositories {
     mavenCentral()

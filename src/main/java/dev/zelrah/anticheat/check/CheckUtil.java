@@ -40,6 +40,14 @@ public final class CheckUtil {
         return frame.kind() == PacketKind.ATTACK;
     }
 
+    public static boolean stableCombatNetwork(CheckContext context, double maximumJitter,
+                                              double maximumPacketLoss) {
+        return !context.latency().lagBurst() && !context.latency().serverLag()
+                && context.latency().jitterMillis() <= maximumJitter
+                && context.latency().packetLoss() <= maximumPacketLoss
+                && context.latency().outstandingTransactions() <= 6;
+    }
+
     public static double allowedHorizontal(CheckContext context) {
         EnvironmentState e = context.environment();
         double base = 0.36 * Math.max(1.0, e.movementAttribute() / 0.1);

@@ -8,9 +8,11 @@ import dev.zelrah.anticheat.metrics.CheckProfiler;
 import dev.zelrah.anticheat.moderation.ModerationEntry;
 import dev.zelrah.anticheat.moderation.ModerationService;
 import dev.zelrah.anticheat.moderation.PunishmentType;
+import dev.zelrah.anticheat.integration.combatlogx.CombatTagStatus;
 import dev.zelrah.anticheat.processor.GameplaySnapshot;
 import dev.zelrah.anticheat.processor.LatencySnapshot;
 import dev.zelrah.anticheat.security.PacketFirewallSnapshot;
+import dev.zelrah.anticheat.chat.ChatSecuritySnapshot;
 import dev.zelrah.anticheat.replay.ReplaySession;
 import dev.zelrah.anticheat.storage.StoredViolation;
 import dev.zelrah.anticheat.storage.DatabaseCleanupResult;
@@ -46,11 +48,14 @@ public final class ZelrahCommand implements CommandExecutor, TabCompleter {
             case "debug" -> debug(sender);
             case "performance" -> performance(sender);
             case "punish" -> punish(sender, args);
+            case "ban" -> permanentBan(sender, args);
             case "tempban" -> moderate(sender, args, PunishmentType.BAN);
             case "tempmute" -> moderate(sender, args, PunishmentType.MUTE);
+            case "kick" -> kick(sender, args);
             case "unban" -> revoke(sender, args, PunishmentType.BAN);
             case "unmute" -> revoke(sender, args, PunishmentType.MUTE);
             case "history" -> moderationHistory(sender, args);
+            case "combat" -> combatStatus(sender, args);
             case "rcon" -> rcon(sender, args);
             case "dbstats" -> databaseStats(sender);
             case "dbcleanup" -> databaseCleanup(sender);
@@ -98,6 +103,18 @@ public final class ZelrahCommand implements CommandExecutor, TabCompleter {
         plugin.messages().send(sender, "profile-firewall", Map.of("accepted", Long.toString(firewall.acceptedPackets()),
                 "rate", Long.toString(firewall.rateLimitedPackets()), "invalid", Long.toString(firewall.invalidPackets()),
                 "oversized", Long.toString(firewall.oversizedPackets()), "reason", firewall.lastReason().name()));
+        ChatSecuritySnapshot chat = plugin.chatSecurity().snapshot(session.playerId(), System.nanoTime());
+        plugin.messages().send(sender, "profile-chat", Map.of("flood", format(chat.floodBuffer()),
+                "flood-incidents", Integer.toString(chat.floodIncidents()), "spam", format(chat.spamBuffer()),
+                "spam-incidents", Integer.toString(chat.spamIncidents()), "profanity", format(chat.profanityBuffer()),
+                "profanity-incidents", Integer.toString(chat.profanityIncidents()),
+                "blocked", Long.toString(chat.blockedMessages())));
+        if (plugin.combatLogX().showStatusInProfiles()) {
+            CombatTagStatus combat = plugin.combatLogX().status(session.playerId());
+            plugin.messages().send(sender, "profile-combat", Map.of(
+                    "available", Boolean.toString(combat.available()), "tagged", Boolean.toString(combat.tagged()),
+                    "time", formatElapsed(combat.taggedMillis()), "version", combat.pluginVersion()));
+        }
         for (Check check : session.checks()) if (check.buffer() > 0.01 || check.violationLevel() > 0.0) {
             plugin.messages().send(sender, "profile-check", Map.of("check", check.info().key(),
                     "buffer", format(check.buffer()), "vl", format(check.violationLevel())));
@@ -186,13 +203,14 @@ public final class ZelrahCommand implements CommandExecutor, TabCompleter {
         if (args.length != 2) { plugin.messages().send(sender, "usage-player"); return; }
         PlayerSession target = plugin.sessions().get(args[1]);
         if (target == null) { plugin.messages().send(sender, "player-not-found"); return; }
-        boolean executed = plugin.punishments().force(target.playerId(), target.playerName());
+        boolean executed = plugin.punishments().force(target.playerId(), target.playerName(), sender.getName());
         plugin.messages().send(sender, executed ? "punished" : "punish-shadow-blocked", Map.of("player", target.playerName()));
     }
 
     @SuppressWarnings("deprecation")
     private void moderate(CommandSender sender, String[] args, PunishmentType type) {
-        if (!allowed(sender, "zelrahac.moderation")) return;
+        String permission = type == PunishmentType.BAN ? "zelrahac.tempban" : "zelrahac.tempmute";
+        if (!allowed(sender, permission)) return;
         if (args.length < 4) {
             plugin.messages().send(sender, type == PunishmentType.BAN ? "usage-tempban" : "usage-tempmute");
             return;
@@ -201,18 +219,51 @@ public final class ZelrahCommand implements CommandExecutor, TabCompleter {
         if (duration == null) { plugin.messages().send(sender, "invalid-duration"); return; }
         OfflinePlayer target = plugin.getServer().getOfflinePlayer(args[1]);
         String name = target.getName() == null ? args[1] : target.getName();
-        String reason = String.join(" ", Arrays.copyOfRange(args, 3, args.length));
+        String reason = reason(args, 3);
         ModerationEntry entry = plugin.moderation().apply(target.getUniqueId(), name, type, duration, reason, sender.getName());
-        if (type == PunishmentType.BAN && target.isOnline() && target.getPlayer() != null) {
-            target.getPlayer().kickPlayer(plugin.messages().render("<red>Temporarily banned.</red>\n<gray>Reason: " + reason + "</gray>"));
-        }
+        if (type == PunishmentType.BAN) disconnectBannedPlayer(target.getUniqueId(), reason, false);
         plugin.messages().send(sender, "moderation-applied", Map.of("type", type.name(), "player", name,
                 "duration", args[2], "reason", reason, "remaining", ModerationService.formatRemaining(entry)));
     }
 
     @SuppressWarnings("deprecation")
+    private void permanentBan(CommandSender sender, String[] args) {
+        if (!allowed(sender, "zelrahac.ban")) return;
+        if (args.length < 3) { plugin.messages().send(sender, "usage-ban"); return; }
+        OfflinePlayer target = plugin.getServer().getOfflinePlayer(args[1]);
+        String name = target.getName() == null ? args[1] : target.getName();
+        String reason = reason(args, 2);
+        ModerationEntry entry = plugin.moderation().applyPermanent(target.getUniqueId(), name, PunishmentType.BAN,
+                reason, sender.getName());
+        disconnectBannedPlayer(target.getUniqueId(), reason, true);
+        plugin.messages().send(sender, "moderation-applied", Map.of("type", "BAN", "player", name,
+                "duration", "permanent", "reason", reason, "remaining", ModerationService.formatRemaining(entry)));
+    }
+
+    private void kick(CommandSender sender, String[] args) {
+        if (!allowed(sender, "zelrahac.kick")) return;
+        if (args.length < 3) { plugin.messages().send(sender, "usage-kick"); return; }
+        Player target = plugin.getServer().getPlayerExact(args[1]);
+        if (target == null) { plugin.messages().send(sender, "player-not-found"); return; }
+        String reason = reason(args, 2);
+        plugin.combatLogX().prepareAdministrativeRemoval(target);
+        plugin.moderation().recordKick(target.getUniqueId(), target.getName(), reason, sender.getName());
+        target.kickPlayer(plugin.messages().format("kick-screen", Map.of("reason", reason, "actor", sender.getName())));
+        plugin.messages().send(sender, "kick-applied", Map.of("player", target.getName(), "reason", reason));
+    }
+
+    private void disconnectBannedPlayer(UUID playerId, String reason, boolean permanent) {
+        Player online = plugin.getServer().getPlayer(playerId);
+        if (online == null) return;
+        plugin.combatLogX().prepareAdministrativeRemoval(online);
+        String key = permanent ? "ban-kick-permanent" : "ban-kick-temporary";
+        online.kickPlayer(plugin.messages().format(key, Map.of("reason", reason)));
+    }
+
+    @SuppressWarnings("deprecation")
     private void revoke(CommandSender sender, String[] args, PunishmentType type) {
-        if (!allowed(sender, "zelrahac.moderation")) return;
+        String permission = type == PunishmentType.BAN ? "zelrahac.unban" : "zelrahac.unmute";
+        if (!allowed(sender, permission)) return;
         if (args.length != 2) { plugin.messages().send(sender, "usage-player"); return; }
         OfflinePlayer target = plugin.getServer().getOfflinePlayer(args[1]);
         boolean active = plugin.moderation().revoke(target.getUniqueId(), type, sender.getName());
@@ -222,18 +273,37 @@ public final class ZelrahCommand implements CommandExecutor, TabCompleter {
 
     @SuppressWarnings("deprecation")
     private void moderationHistory(CommandSender sender, String[] args) {
-        if (!allowed(sender, "zelrahac.moderation")) return;
+        if (!allowed(sender, "zelrahac.history")) return;
         if (args.length != 2) { plugin.messages().send(sender, "usage-player"); return; }
         OfflinePlayer target = plugin.getServer().getOfflinePlayer(args[1]);
         plugin.getServer().getScheduler().runTaskAsynchronously(plugin, () -> {
             List<ModerationEntry> entries = plugin.moderation().history(target.getUniqueId(), 20);
             plugin.getServer().getScheduler().runTask(plugin, () -> {
                 plugin.messages().send(sender, "moderation-history", Map.of("player", args[1], "count", Integer.toString(entries.size())));
-                for (ModerationEntry entry : entries) plugin.messages().send(sender, "moderation-history-line", Map.of(
-                        "type", entry.type().name(), "reason", entry.reason(), "actor", entry.actor(),
-                        "active", Boolean.toString(entry.active() && !entry.expired(java.time.Instant.now()))));
+                for (ModerationEntry entry : entries) {
+                    boolean active = entry.active() && !entry.expired(java.time.Instant.now());
+                    plugin.messages().send(sender, "moderation-history-line", Map.of(
+                            "type", entry.type().name(), "reason", entry.reason(), "actor", entry.actor(),
+                            "active", Boolean.toString(active),
+                            "remaining", active ? ModerationService.formatRemaining(entry) : "inactive"));
+                }
             });
         });
+    }
+
+    private void combatStatus(CommandSender sender, String[] args) {
+        if (!allowed(sender, "zelrahac.inspect")) return;
+        if (args.length != 2) { plugin.messages().send(sender, "usage-player"); return; }
+        Player target = plugin.getServer().getPlayerExact(args[1]);
+        if (target == null) { plugin.messages().send(sender, "player-not-found"); return; }
+        CombatTagStatus status = plugin.combatLogX().status(target);
+        if (!status.available()) {
+            plugin.messages().send(sender, "combatlogx-unavailable", Map.of("version", status.pluginVersion()));
+            return;
+        }
+        plugin.messages().send(sender, "combatlogx-status", Map.of("player", target.getName(),
+                "tagged", Boolean.toString(status.tagged()), "time", formatElapsed(status.taggedMillis()),
+                "version", status.pluginVersion()));
     }
 
     private void rcon(CommandSender sender, String[] args) {
@@ -249,7 +319,8 @@ public final class ZelrahCommand implements CommandExecutor, TabCompleter {
             if (session == null) sender.sendMessage("ZELRAH_JSON {\"ok\":false,\"error\":\"PLAYER_OFFLINE\"}");
             else sender.sendMessage("ZELRAH_JSON {\"ok\":true,\"name\":\"" + json(session.playerName())
                     + "\",\"uuid\":\"" + session.playerId() + "\",\"risk\":" + format(session.risk().current())
-                    + ",\"ping\":" + format(session.latency().current().pingMillis()) + "}");
+                    + ",\"ping\":" + format(session.latency().current().pingMillis())
+                    + ",\"combatTagged\":" + plugin.combatLogX().status(session.playerId()).tagged() + "}");
             return;
         }
         if (args.length == 2 && args[1].equalsIgnoreCase("dbstats")) {
@@ -303,6 +374,19 @@ public final class ZelrahCommand implements CommandExecutor, TabCompleter {
         return input.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "");
     }
 
+    private static String reason(String[] args, int start) {
+        String joined = String.join(" ", Arrays.copyOfRange(args, start, args.length)).trim();
+        if (joined.isEmpty()) return "Sebep belirtilmedi";
+        return joined.length() <= 512 ? joined : joined.substring(0, 512);
+    }
+
+    private static String formatElapsed(long millis) {
+        long seconds = Math.max(0L, millis / 1_000L);
+        long minutes = seconds / 60L;
+        seconds %= 60L;
+        return minutes > 0 ? minutes + "m " + seconds + "s" : seconds + "s";
+    }
+
     private boolean allowed(CommandSender sender, String permission) {
         if (sender.hasPermission(permission)) return true;
         plugin.messages().send(sender, "no-permission");
@@ -314,10 +398,11 @@ public final class ZelrahCommand implements CommandExecutor, TabCompleter {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) return filter(List.of("alerts", "verbose", "check", "profile", "inspect", "replay",
-                "violations", "exempt", "reload", "debug", "performance", "punish", "tempban", "tempmute",
-                "unban", "unmute", "history", "rcon", "dbstats", "dbcleanup"), args[0]);
+                "violations", "exempt", "reload", "debug", "performance", "punish", "ban", "tempban", "tempmute",
+                "kick", "unban", "unmute", "history", "combat", "rcon", "dbstats", "dbcleanup"), args[0]);
         if (args.length == 2 && Set.of("profile", "inspect", "replay", "violations", "exempt", "punish",
-                "tempban", "tempmute", "unban", "unmute", "history").contains(args[0].toLowerCase(Locale.ROOT))) {
+                "ban", "tempban", "tempmute", "kick", "unban", "unmute", "history", "combat")
+                .contains(args[0].toLowerCase(Locale.ROOT))) {
             List<String> names = new ArrayList<>();
             for (PlayerSession session : plugin.sessions().all()) names.add(session.playerName());
             return filter(names, args[1]);

@@ -1,7 +1,5 @@
-# Optional offline build cache
+# Pinned build artifacts
 
-Jars in this directory are an optional, ignored offline cache and are not distributed in the source repository.
-When they are absent, Gradle resolves the pinned dependencies from Maven Central, PaperMC, and CodeMC. Every
-third-party artifact retains its original license.
+These jars make the Gradle build deterministic when Maven repositories are unavailable. Paper API, PacketEvents, Bungee chat, and annotations are compile-only. Adventure, SQLite JDBC, and MySQL Connector/J are included in the deployable jar. JUnit Platform Standalone is test-only.
 
 PacketEvents itself remains a required external server plugin and is not shaded.

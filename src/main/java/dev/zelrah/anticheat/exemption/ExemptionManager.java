@@ -14,7 +14,7 @@ public final class ExemptionManager {
     private static final Set<String> BEDROCK_UNSAFE = Set.of("speed", "fly", "airjump", "jesus", "step",
             "spider", "phase", "glide", "fastclimb", "strafe", "groundspoof", "vehiclemove", "elytra",
             "killaura", "aimassist", "aimbot", "reach", "hitbox", "criticals", "velocity", "antiknockback",
-            "timer", "blink", "scaffold", "tower", "noslow");
+            "backtrack", "timer", "blink", "scaffold", "tower", "noslow");
     private final Map<UUID, Long> manual = new ConcurrentHashMap<>();
     private final Map<String, BiPredicate<PlayerSession, Check>> custom = new ConcurrentHashMap<>();
     private volatile ExemptionPolicy policy = ExemptionPolicy.DEFAULT;

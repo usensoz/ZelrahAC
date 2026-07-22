@@ -54,6 +54,21 @@ api.unregisterViolationListener(listener);
 
 `Violation` exposes the player, check metadata, independent VL/buffer, confidence from 0–100, correlated risk from 0–100, evidence text, and timestamp.
 
+## CombatLogX status
+
+```java
+CombatTagStatus status = api.combatStatus(player.getUniqueId());
+if (status.available() && status.tagged()) {
+    long taggedMillis = status.taggedMillis();
+}
+```
+
+`available()` is false when CombatLogX is missing, disabled, incompatible, or disabled in ZelrahAC's configuration.
+The method is intended for main-thread plugin integrations because resolving an online Bukkit player and querying
+CombatLogX belong to the platform boundary; it must not be called from packet callbacks.
+
 ## Stability
 
-The public entry points are `ZelrahACApi`, `ZelrahACProvider`, immutable value records, `ViolationListener`, and the custom exemption predicate. Processor implementation classes are visible for inspection and testing but are not promised as a binary-stable integration surface.
+The public entry points are `ZelrahACApi`, `ZelrahACProvider`, immutable value records (including
+`CombatTagStatus`), `ViolationListener`, and the custom exemption predicate. Processor implementation classes are
+visible for inspection and testing but are not promised as a binary-stable integration surface.

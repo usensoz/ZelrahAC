@@ -101,7 +101,7 @@ public final class DatabaseMaintenance {
     private int deleteInactivePunishments(Connection connection, long cutoff) throws SQLException {
         int total = 0;
         while (total < policy.maximumDeletesPerRun()) {
-            int deleted = deleteBatch(connection, "zelrah_punishments", "active=0 AND expires_at", cutoff,
+            int deleted = deleteBatch(connection, "zelrah_punishments", "active=0 AND created_at", cutoff,
                     Math.min(policy.batchSize(), policy.maximumDeletesPerRun() - total));
             total += deleted;
             if (deleted == 0) break;

@@ -25,16 +25,21 @@ public final class PunishmentManager {
         if (previous != null && now - previous < 2_000_000_000L) return;
         PunishmentPlan plan = plans.get(violation.check().category());
         if (plan == null) return;
-        if (violation.risk() >= plan.commandRisk()) executor.command(plan.command().replace("%player%", violation.playerName()));
+        if (violation.risk() >= plan.commandRisk()) executor.command(
+                plan.command().replace("%player%", violation.playerName()), "ZelrahAC:AntiCheat");
         else if (violation.risk() >= plan.kickRisk()) executor.kick(violation.playerId(), plan.kickMessage());
         else if (setback && violation.confidence() >= plan.setbackConfidence()) executor.setback(violation.playerId());
     }
 
     public boolean force(UUID playerId, String playerName) {
+        return force(playerId, playerName, "CONSOLE");
+    }
+
+    public boolean force(UUID playerId, String playerName, String actor) {
         if (mode != PunishmentMode.ACTIVE) return false;
         PunishmentPlan plan = plans.get(CheckCategory.COMBAT);
         if (plan == null) return false;
-        executor.command(plan.command().replace("%player%", playerName));
+        executor.command(plan.command().replace("%player%", playerName), actor);
         return true;
     }
 

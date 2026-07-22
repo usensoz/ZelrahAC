@@ -29,7 +29,7 @@ class JdbcViolationRepositoryTest {
             assertTrue(repository.flush(Duration.ofSeconds(2)));
             List<StoredViolation> rows = repository.find(player, 10);
             assertEquals(1, rows.size());
-            assertEquals("speed-a", rows.getFirst().checkKey());
+            assertEquals("speed-a", rows.get(0).checkKey());
         } finally {
             repository.close();
         }

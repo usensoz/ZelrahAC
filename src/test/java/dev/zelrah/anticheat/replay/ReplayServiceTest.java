@@ -23,7 +23,7 @@ class ReplayServiceTest {
         assertEquals(1, replay.advance(1).size());
         List<ReplayFrame> later = replay.advance(50_000_000L);
         assertEquals(1, later.size());
-        assertEquals(PacketKind.ATTACK, later.getFirst().packet().kind());
+        assertEquals(PacketKind.ATTACK, later.get(0).packet().kind());
         assertTrue(replay.finished());
     }
 }

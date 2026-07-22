@@ -47,6 +47,7 @@ public final class JdbcModerationRepository implements ModerationRepository {
         }
         ensureIndex("idx_zelrah_punishment_player", "player_uuid");
         ensureIndex("idx_zelrah_punishment_active", "active, expires_at");
+        ensureIndex("idx_zelrah_punishment_type_actor_player", "type, actor, player_uuid");
         writer.prestartAllCoreThreads();
     }
 
@@ -77,6 +78,22 @@ public final class JdbcModerationRepository implements ModerationRepository {
         }, safeLimit);
     }
 
+    @Override
+    public long countDistinctPlayers(PunishmentType type, String actor) {
+        if (type == null || actor == null || actor.isBlank()) return 0L;
+        String sql = "SELECT COUNT(DISTINCT player_uuid) FROM zelrah_punishments WHERE type=? AND actor=?";
+        try (Connection read = open(); PreparedStatement statement = read.prepareStatement(sql)) {
+            statement.setString(1, type.name());
+            statement.setString(2, truncate(actor.trim(), 64));
+            try (ResultSet row = statement.executeQuery()) {
+                return row.next() ? Math.max(0L, row.getLong(1)) : 0L;
+            }
+        } catch (SQLException exception) {
+            logger.log(Level.WARNING, "Could not count moderation records", exception);
+            return 0L;
+        }
+    }
+
     private List<ModerationEntry> query(String sql, SqlBinder binder, int maximum) {
         List<ModerationEntry> entries = new ArrayList<>();
         try (Connection read = open(); PreparedStatement statement = read.prepareStatement(sql)) {
@@ -94,7 +111,8 @@ public final class JdbcModerationRepository implements ModerationRepository {
     public void save(ModerationEntry entry) {
         submit(() -> {
             try (PreparedStatement statement = connection.prepareStatement("INSERT INTO zelrah_punishments "
-                    + "(player_uuid, player_name, type, reason, actor, created_at, expires_at, active) VALUES (?, ?, ?, ?, ?, ?, ?, 1)")) {
+                    + "(player_uuid, player_name, type, reason, actor, created_at, expires_at, active, revoked_at, revoked_by) "
+                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
                 statement.setString(1, entry.playerId().toString());
                 statement.setString(2, entry.playerName());
                 statement.setString(3, entry.type().name());
@@ -102,6 +120,11 @@ public final class JdbcModerationRepository implements ModerationRepository {
                 statement.setString(5, truncate(entry.actor(), 64));
                 statement.setLong(6, entry.createdAt().toEpochMilli());
                 statement.setLong(7, entry.expiresAt().toEpochMilli());
+                statement.setInt(8, entry.active() ? 1 : 0);
+                if (entry.revokedAt() == null) statement.setNull(9, Types.BIGINT);
+                else statement.setLong(9, entry.revokedAt().toEpochMilli());
+                if (entry.revokedBy() == null) statement.setNull(10, Types.VARCHAR);
+                else statement.setString(10, truncate(entry.revokedBy(), 64));
                 statement.executeUpdate();
             }
         });
@@ -115,6 +138,21 @@ public final class JdbcModerationRepository implements ModerationRepository {
                 statement.setString(2, truncate(actor, 64));
                 statement.setString(3, playerId.toString());
                 statement.setString(4, type.name());
+                statement.executeUpdate();
+            }
+        });
+    }
+
+    @Override
+    public void expire(UUID playerId, PunishmentType type, Instant expiredAt) {
+        submit(() -> {
+            try (PreparedStatement statement = connection.prepareStatement("UPDATE zelrah_punishments "
+                    + "SET active=0, revoked_at=?, revoked_by='SYSTEM:expired' "
+                    + "WHERE player_uuid=? AND type=? AND active=1 AND expires_at<=?")) {
+                statement.setLong(1, expiredAt.toEpochMilli());
+                statement.setString(2, playerId.toString());
+                statement.setString(3, type.name());
+                statement.setLong(4, expiredAt.toEpochMilli());
                 statement.executeUpdate();
             }
         });
@@ -135,7 +173,13 @@ public final class JdbcModerationRepository implements ModerationRepository {
     }
 
     private Connection open() throws SQLException {
-        return DriverManager.getConnection(config.jdbcUrl(sqlitePath), config.username(), config.password());
+        Connection opened = DriverManager.getConnection(config.jdbcUrl(sqlitePath), config.username(), config.password());
+        if (config.type() == DatabaseConfig.Type.SQLITE) {
+            try (Statement statement = opened.createStatement()) {
+                statement.execute("PRAGMA busy_timeout=5000");
+            }
+        }
+        return opened;
     }
 
     private void reconnect() {

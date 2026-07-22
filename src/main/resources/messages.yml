@@ -4,10 +4,14 @@ help: |-
   <gray>/zelrahac check <check> <on/off></gray>
   <gray>/zelrahac profile|inspect|replay|violations <player></gray>
   <gray>/zelrahac exempt <player> <10s|5m|1h|1d></gray>
+  <gray>/zelrahac ban <player> <reason></gray>
   <gray>/zelrahac tempban|tempmute <player> <duration> <reason></gray>
+  <gray>/zelrahac kick <player> <reason></gray>
   <gray>/zelrahac unban|unmute|history <player></gray>
+  <gray>/zelrahac combat <player></gray>
   <gray>/zelrahac reload|debug|performance|punish</gray>
   <gray>/zelrahac dbstats|dbcleanup</gray>
+  <gray>/mute <player> <duration> <reason> | /unmute <player></gray>
 no-permission: '<red>You do not have permission.</red>'
 unknown-command: '<red>Unknown subcommand.</red>'
 toggle: '<gray>%feature% is now <yellow>%state%</yellow>.</gray>'
@@ -21,6 +25,7 @@ profile-header: '<gold>%player%</gold> <gray>risk=%risk% ping=%ping%ms TPS=%tps%
 profile-gameplay: '<dark_gray>-</dark_gray> <aqua>play</aqua> <gray>%style% move=%move%/s action=%actions%/s hit=%attacks%/s place=%place%/s dig=%dig%/s distance=%distance%/s</gray>'
 profile-network: '<dark_gray>-</dark_gray> <aqua>network</aqua> <gray>jitter=%jitter%ms loss=%loss%% timer=%timer%x move=%pps%/s reliable=%reliable% burst=%burst%</gray>'
 profile-firewall: '<dark_gray>-</dark_gray> <aqua>firewall</aqua> <gray>ok=%accepted% rate=%rate% invalid=%invalid% oversized=%oversized% last=%reason%</gray>'
+profile-combat: '<dark_gray>-</dark_gray> <aqua>CombatLogX</aqua> <gray>available=%available% tagged=%tagged% elapsed=%time% version=%version%</gray>'
 profile-check: '<dark_gray>-</dark_gray> <white>%check%</white> <gray>buffer=%buffer% VL=%vl%</gray>'
 inspect-toggle: '<gray>Live inspection for <yellow>%player%</yellow>: %state%.</gray>'
 replay-empty: '<red>No evidence snapshot is available.</red>'
@@ -37,10 +42,56 @@ punished: '<green>Configured punishment command executed for %player%.</green>'
 punish-shadow-blocked: '<yellow>Punishment for %player% was blocked because mode is not ACTIVE.</yellow>'
 usage-tempban: '<red>Usage: /zelrahac tempban <player> <10m|1h|7d> <reason></red>'
 usage-tempmute: '<red>Usage: /zelrahac tempmute <player> <10m|1h|7d> <reason></red>'
+usage-mute: '<red>Usage: /mute <player> <10m|1h|7d> <reason></red>'
+usage-unmute: '<red>Usage: /unmute <player></red>'
+usage-ban: '<red>Usage: /zelrahac ban <player> <reason></red>'
+usage-kick: '<red>Usage: /zelrahac kick <player> <reason></red>'
 moderation-applied: '<green>%type% applied to %player% for %duration%: %reason%</green>'
 moderation-revoked: '<green>%type% update for %player%: %state%.</green>'
 moderation-history: '<gold>%player%</gold> <gray>moderation history (%count%):</gray>'
-moderation-history-line: '<dark_gray>-</dark_gray> <white>%type%</white> <gray>active=%active% actor=%actor% reason=%reason%</gray>'
+moderation-history-line: '<dark_gray>-</dark_gray> <white>%type%</white> <gray>active=%active% remaining=%remaining% actor=%actor% reason=%reason%</gray>'
+moderation-announcement-ban: |-
+  <dark_gray><strikethrough>                                              </strikethrough></dark_gray>
+  <red><bold>✦ OYUNCU YASAKLANDI</bold></red>
+  <white>%player%</white> <gray>sunucudan uzaklaştırıldı.</gray>
+  <dark_gray>›</dark_gray> <gray>Sebep:</gray> <white>%reason%</white>
+  <dark_gray>›</dark_gray> <gray>Süre:</gray> <yellow>%duration%</yellow> <dark_gray>•</dark_gray> <gray>%source%:</gray> <white>%actor%</white>
+  <dark_gray><strikethrough>                                              </strikethrough></dark_gray>
+moderation-announcement-mute: |-
+  <dark_gray><strikethrough>                                              </strikethrough></dark_gray>
+  <gold><bold>✦ OYUNCU SUSTURULDU</bold></gold>
+  <white>%player%</white> <gray>sohbetten geçici olarak uzaklaştırıldı.</gray>
+  <dark_gray>›</dark_gray> <gray>Sebep:</gray> <white>%reason%</white>
+  <dark_gray>›</dark_gray> <gray>Süre:</gray> <yellow>%duration%</yellow> <dark_gray>•</dark_gray> <gray>%source%:</gray> <white>%actor%</white>
+  <dark_gray><strikethrough>                                              </strikethrough></dark_gray>
+anticheat-broadcast-statistics: |-
+  <dark_gray><strikethrough>                                              </strikethrough></dark_gray>
+  <gold><bold>✦ ZELRAHAC KORUMASI</bold></gold>
+  <gray>Kayıtlı geçmişte hile nedeniyle <red><bold>%bans%</bold></red> farklı oyuncu banlandı.</gray>
+  <gray>Hile açanın sonu değişmez: <red><bold>sunucudan uzaklaştırılmak.</bold></red></gray>
+  <dark_gray>Paket tabanlı ve gecikme duyarlı ZelrahAC, adil oyuncuları koruyor.</dark_gray>
+  <dark_gray><strikethrough>                                              </strikethrough></dark_gray>
+anticheat-broadcast-ready: |-
+  <dark_gray><strikethrough>                                              </strikethrough></dark_gray>
+  <gold><bold>✦ ZELRAHAC KORUMASI AKTİF</bold></gold>
+  <gray>Hileyle gelen avantaj kısa sürer; sonucu değişmez: <red><bold>ban.</bold></red></gray>
+  <dark_gray>Paket tabanlı analiz ve gecikme duyarlı kontroller adil oyunu koruyor.</dark_gray>
+  <dark_gray><strikethrough>                                              </strikethrough></dark_gray>
+ban-screen-temporary: '<red>You are temporarily banned from this server.</red>\n<gray>Reason: <white>%reason%</white></gray>\n<gray>Remaining: <yellow>%remaining%</yellow></gray>'
+ban-screen-permanent: '<red>You are permanently banned from this server.</red>\n<gray>Reason: <white>%reason%</white></gray>'
+ban-kick-temporary: '<red>You have been temporarily banned.</red>\n<gray>Reason: <white>%reason%</white></gray>'
+ban-kick-permanent: '<red>You have been permanently banned.</red>\n<gray>Reason: <white>%reason%</white></gray>'
+mute-notice-temporary: '<red>You are muted.</red> <gray>Reason: <white>%reason%</white>, remaining: <yellow>%remaining%</yellow></gray>'
+mute-notice-permanent: '<red>You are permanently muted.</red> <gray>Reason: <white>%reason%</white></gray>'
+muted-command: '<red>You cannot use chat commands while muted.</red> <gray>Remaining: %remaining%</gray>'
+chat-warning: '<yellow>Your message was stopped by chat protection (%type%).</yellow> <gray>Please slow down and avoid repeated or prohibited messages.</gray>'
+chat-automatic-mute: '<red>You were automatically muted.</red> <gray>Reason: <white>%reason%</white>, remaining: <yellow>%remaining%</yellow></gray>'
+chat-staff-alert: '<gold>[ZelrahAC Chat]</gold> <yellow>%player%</yellow> <gray>%action% type=%type% buffer=%buffer%/%threshold% incidents=%incidents% message="%message%"</gray>'
+profile-chat: '<dark_gray>-</dark_gray> <aqua>chat</aqua> <gray>flood=%flood%(%flood-incidents%) spam=%spam%(%spam-incidents%) profanity=%profanity%(%profanity-incidents%) blocked=%blocked%</gray>'
+kick-screen: '<red>You were kicked from this server.</red>\n<gray>Reason: <white>%reason%</white></gray>'
+kick-applied: '<green>%player% was kicked: %reason%</green>'
+combatlogx-unavailable: '<yellow>CombatLogX integration is unavailable (detected version: %version%).</yellow>'
+combatlogx-status: '<gold>%player%</gold> <gray>CombatLogX tagged=%tagged%, elapsed=%time%, version=%version%</gray>'
 database-stats: '<gray>DB violations=%violations% punishments=%punishments% active=%active% size=%size% deleted-this-session=%deleted% cleanup=%running%</gray>'
 database-cleanup-started: '<yellow>Database cleanup started asynchronously.</yellow>'
 database-cleanup-finished: '<green>Database cleanup %state%: violations=%violations%, punishments=%punishments%, expired=%expired%, elapsed=%elapsed%ms.</green>'

@@ -26,20 +26,62 @@ public final class MessageService {
     }
 
     public void send(CommandSender sender, String key, Map<String, String> replacements) {
+        sender.sendMessage(format(key, replacements));
+    }
+
+    public String format(String key, Map<String, String> replacements) {
         String input = messages.getString(key, "<red>Missing message: " + key + "</red>");
-        for (Map.Entry<String, String> replacement : replacements.entrySet()) {
-            input = input.replace('%' + replacement.getKey() + '%', replacement.getValue());
-        }
-        sender.sendMessage(render(input));
+        // Convert legacy colors before inserting user-controlled values. This prevents reasons and
+        // player names containing '&' from becoming formatting instructions.
+        input = input.replace('&', '§');
+        return renderPrepared(replacePlaceholders(input, replacements));
     }
 
     public String render(String input) {
-        String legacyAware = input.replace('&', '§');
+        return renderPrepared(input.replace('&', '§'));
+    }
+
+    private String renderPrepared(String input) {
         try {
-            Component component = miniMessage.deserialize(legacyAware);
+            Component component = miniMessage.deserialize(input);
             return legacy.serialize(component);
         } catch (RuntimeException malformedMiniMessage) {
-            return legacyAware;
+            return input;
         }
+    }
+
+    private static String safeReplacement(String value) {
+        if (value == null) return "";
+        return value.replace("\\", "\\\\").replace("<", "\\<").replace("§", "");
+    }
+
+    static String replacePlaceholders(String input, Map<String, String> replacements) {
+        if (input == null || input.isEmpty() || replacements.isEmpty()) return input;
+        StringBuilder output = null;
+        int index = 0;
+        while (index < input.length()) {
+            boolean replaced = false;
+            if (input.charAt(index) == '%') {
+                for (Map.Entry<String, String> replacement : replacements.entrySet()) {
+                    String key = replacement.getKey();
+                    if (key == null || key.isEmpty()) continue;
+                    int end = index + key.length() + 1;
+                    if (end >= input.length() || input.charAt(end) != '%'
+                            || !input.regionMatches(index + 1, key, 0, key.length())) continue;
+                    if (output == null) {
+                        output = new StringBuilder(input.length() + 32);
+                        output.append(input, 0, index);
+                    }
+                    output.append(safeReplacement(replacement.getValue()));
+                    index = end + 1;
+                    replaced = true;
+                    break;
+                }
+            }
+            if (replaced) continue;
+            if (output != null) output.append(input.charAt(index));
+            index++;
+        }
+        return output == null ? input : output.toString();
     }
 }

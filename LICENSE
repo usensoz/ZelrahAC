@@ -1,61 +1,86 @@
-ZELRAHAC PROPRIETARY COMMERCIAL LICENSE
-Version 1.0, 20 July 2026
+ZELRAHAC SOURCE-AVAILABLE COMMERCIAL LICENSE
+Version 1.1, 23 July 2026
 
-Copyright (c) 2026 Umut Şensöz / zelrah.dev. All rights reserved.
+Copyright (c) 2026 Umut Şensöz / Zelrah Company. All rights reserved.
+
+IMPORTANT: ZelrahAC is proprietary, source-available commercial software. It
+is not "open source" or "free software". Publication of the official source
+repository is provided for transparency, security review, and pre-purchase
+evaluation only.
 
 1. OWNERSHIP
 
-ZelrahAC, including its source code, object code, documentation, configuration,
-original detection logic, and accompanying materials (the "Software"), is
-proprietary and confidential. Title and all intellectual-property rights remain
-with the copyright holder. Possession of or access to the Software does not
-grant a license.
+ZelrahAC, including its source code, object code, documentation,
+configuration, original detection logic, and accompanying materials (the
+"Software"), is proprietary. Title and all intellectual-property rights remain
+with the copyright holder. Access to the Software or its public repository does
+not itself grant a commercial, deployment, modification, or redistribution
+license.
 
-2. LICENSE GRANT
+2. PUBLIC REPOSITORY AND LIMITED EVALUATION
+
+The copyright holder permits visitors to view the official public repository
+for transparency, security review, and evaluation. GitHub users may exercise
+only the limited rights that GitHub's applicable terms necessarily provide for
+use of GitHub's own platform features. No broader right is granted by the
+repository being public.
+
+Except where a separate written commercial agreement expressly permits it,
+you may not build, run, install, deploy, modify, distribute, publish, sell,
+rent, lease, sublicense, or use the Software on a Minecraft server. Cloning,
+forking, or retaining a copy does not create a deployment license.
+
+3. COMMERCIAL LICENSE GRANT
 
 The Software may be installed, used, modified, or operated only under a
 separate written commercial license issued by the copyright holder. That
 agreement defines the authorized customer, servers, environments, duration,
-and any redistribution or modification rights. No rights are granted by this
-file except where a separate written agreement expressly says otherwise.
+updates, support, and any redistribution or modification rights. No rights are
+granted by this file except where a separate written agreement expressly says
+otherwise.
 
-3. RESTRICTIONS
+4. RESTRICTIONS
 
 Except where expressly permitted by a separate written agreement, no person
-may copy, publish, disclose, distribute, sell, rent, lease, sublicense, host for
-third-party access, or create derivative products from the Software. Source
-code may not be placed in a public repository or shared with an unauthorized
-party. License controls, access controls, copyright notices, or attribution may
-not be removed or circumvented. Reverse engineering or decompilation of object
-code is prohibited to the maximum extent permitted by applicable law.
+may copy, publish, disclose, redistribute, sell, rent, lease, sublicense, host
+for third-party access, or create derivative products from the Software.
+License controls, access controls, copyright notices, or attribution may not
+be removed or circumvented. Reverse engineering or decompilation of distributed
+object code is prohibited to the maximum extent permitted by applicable law.
 
-4. AUTHORIZED COPIES AND MODIFICATIONS
+5. OFFICIAL DOWNLOADS, SALES, AND SUPPORT
+
+No public GitHub release, source checkout, third-party mirror, or unofficial
+binary grants permission to operate ZelrahAC. To obtain an authorized compiled
+download, a commercial license, deployment rights, updates, or support, contact:
+
+    zelrahcompany@gmail.com
+
+Only a written response or agreement issued by the copyright holder can grant
+a license. Payment or correspondence alone does not grant rights unless the
+copyright holder confirms the license in writing.
+
+6. AUTHORIZED COPIES AND MODIFICATIONS
 
 An authorized licensee may make only the backup copies and internal
 modifications allowed by its separate written agreement. Every permitted copy
 and modification remains subject to this license and must preserve all notices.
 No modification transfers ownership or creates a right to redistribute.
 
-5. THIRD-PARTY COMPONENTS
+7. THIRD-PARTY COMPONENTS
 
 Third-party libraries and dependencies are licensed by their respective
 owners under their own terms. Those terms apply independently and are not
 replaced or restricted by this license.
 
-6. CONFIDENTIALITY AND SECURITY
-
-An authorized licensee must use reasonable safeguards to prevent unauthorized
-access, disclosure, copying, and distribution. Suspected compromise or
-unauthorized disclosure must be reported promptly to the copyright holder.
-
-7. TERMINATION
+8. TERMINATION
 
 Any license terminates automatically upon a material breach that is not cured
 as allowed by the applicable written agreement. Upon termination, the licensee
 must stop using the Software and delete all copies, except copies retained only
 where required by law.
 
-8. DISCLAIMER AND LIMITATION OF LIABILITY
+9. DISCLAIMER AND LIMITATION OF LIABILITY
 
 TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE SOFTWARE IS PROVIDED "AS IS"
 WITHOUT WARRANTIES OF ANY KIND. THE COPYRIGHT HOLDER IS NOT LIABLE FOR ANY
@@ -63,7 +88,7 @@ INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR FOR LOSS
 OF DATA, REVENUE, PROFITS, OR BUSINESS, ARISING FROM THE SOFTWARE. ANY DIRECT
 LIABILITY IS LIMITED AS PROVIDED BY THE APPLICABLE WRITTEN COMMERCIAL AGREEMENT.
 
-9. COMMERCIAL LICENSING
+10. CONTACT
 
-Commercial permissions, support, and deployment rights require a written
-agreement from zelrah.dev. If no such agreement exists, use is not authorized.
+Commercial licensing, authorized downloads, deployment rights, and support:
+zelrahcompany@gmail.com

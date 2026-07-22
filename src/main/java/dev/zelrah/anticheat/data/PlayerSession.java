@@ -34,6 +34,7 @@ public final class PlayerSession {
     private final List<Check> checks;
     private final CheckContext context;
     private long lastSequence = -1;
+    private int positionHeartbeat;
     private long joinedNanos = System.nanoTime();
     private long teleportNanos;
     private long worldChangeNanos;
@@ -61,12 +62,12 @@ public final class PlayerSession {
         EnvironmentState environment = collision.current();
         movement.process(frame, environment);
         rotation.process(frame);
-        combat.process(frame);
+        combat.process(frame, rotation.current());
         action.process(frame);
         latency.process(frame);
         velocity.process(frame, movement.current());
         gameplay.process(frame, movement.current());
-        if (frame.isMovement() && frame.movement().positionChanged()) {
+        if (frame.isMovement() && (frame.movement().positionChanged() || (++positionHeartbeat & 3) == 0)) {
             services.positions().record(entityId, frame.nanoTime(), movement.current().to());
         }
         if (frame.kind() == PacketKind.SERVER_TELEPORT) {

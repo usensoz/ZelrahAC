@@ -3,18 +3,18 @@ ladders:
   movement:
     setback-confidence: 75
     kick-risk: 92.0
-    kick-message: '<red>Unfair movement was detected.</red>'
+    kick-message: '<red>Haksız hareket avantajı tespit edildi.</red>'
     command-risk: 97.0
-    command: 'ban %player% Unfair Movement'
+    command: 'zelrahac ban %player% Haksız Hareket Avantajı'
   combat:
     setback-confidence: 80
     kick-risk: 90.0
-    kick-message: '<red>Unfair combat was detected.</red>'
+    kick-message: '<red>Haksız PvP avantajı tespit edildi.</red>'
     command-risk: 95.0
-    command: 'ban %player% Unfair Combat'
+    command: 'zelrahac ban %player% Haksız PvP Avantajı'
   player:
     setback-confidence: 85
     kick-risk: 93.0
-    kick-message: '<red>Invalid client behaviour was detected.</red>'
+    kick-message: '<red>Geçersiz istemci davranışı tespit edildi.</red>'
     command-risk: 98.0
-    command: 'ban %player% Invalid Client Behaviour'
+    command: 'zelrahac ban %player% Geçersiz İstemci Davranışı'

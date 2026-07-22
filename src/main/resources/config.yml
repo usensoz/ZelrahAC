@@ -27,6 +27,36 @@ database:
 bedrock:
   username-prefix: '.'
 
+integrations:
+  combatlogx:
+    # CombatLogX is optional. ZelrahAC keeps loading normally when it is absent.
+    enabled: true
+    # Staff/anti-cheat removals are untagged first, so CombatLogX does not punish the forced logout twice.
+    untag-on-administrative-removal: true
+    show-status-in-profile: true
+    # CombatLogX logout punishments are added to ZelrahAC's moderation history as KICK audit rows.
+    audit-punishments: true
+
+moderation:
+  announcements:
+    # Publishes ZelrahAC-owned bans and mutes to every online player after persistence succeeds.
+    enabled: true
+    bans: true
+    mutes: true
+    # Coalesces simultaneous punishment attempts for the same player and punishment type.
+    duplicate-cooldown-seconds: 5
+    automatic-label: 'Otomatik Sistem'
+    manual-label: 'Yetkili İşlemi'
+    permanent-label: 'Kalıcı'
+
+# Displays an occasional Turkish security status in public chat. The database count runs async
+# only when a broadcast is due; no scheduler or query is created per player.
+anticheat-broadcasts:
+  enabled: true
+  minimum-interval-minutes: 20
+  maximum-interval-minutes: 35
+  minimum-online-players: 2
+
 # Packet floods are stopped before wrapper allocation and check processing. Defaults are deliberately
 # well above legitimate client traffic so unstable connections are not treated as cheating.
 firewall:
@@ -48,3 +78,56 @@ firewall:
     maximum-command-characters: 2048
   validation:
     maximum-coordinate: 30000000
+
+# Chat protection is independent from anticheat punishment mode. A suspicious message can be
+# cancelled immediately, but automatic mute always requires several incidents and a decaying buffer.
+chat-protection:
+  enabled: true
+  cancel-suspicious-messages: true
+  flood:
+    minimum-interval-millis: 650
+    # Permit one quick follow-up message; sustained rapid messages build flood evidence.
+    rapid-burst-allowance: 1
+    window-millis: 5000
+    maximum-messages: 7
+    buffer-threshold: 4.5
+    increment: 1.0
+    decay-per-second: 0.45
+    minimum-incidents: 4
+  spam:
+    duplicate-window-seconds: 20
+    similarity-threshold: 0.90
+    repeated-character-limit: 10
+    buffer-threshold: 3.5
+    increment: 1.0
+    decay-per-second: 0.25
+    minimum-incidents: 3
+  profanity:
+    enabled: true
+    # Matching is case/diacritic/leet tolerant and word-boundary aware. Extend this list for your community.
+    words:
+      - amk
+      - aq
+      - orospu
+      - siktir
+      - sikerim
+      - sikeyim
+      - sikiyim
+      - yarrak
+      - gotveren
+      - pezevenk
+      - kaltak
+      - kahpe
+      - ibne
+      - pic
+    buffer-threshold: 4.0
+    increment: 1.5
+    decay-per-second: 0.12
+    minimum-incidents: 3
+  actions:
+    automatic-mute: true
+    automatic-mute-seconds: 600
+    warning-cooldown-millis: 1500
+    incident-reset-seconds: 90
+    staff-alerts: true
+    mute-reason: 'Tekrarlanan sohbet ihlali: %type%'

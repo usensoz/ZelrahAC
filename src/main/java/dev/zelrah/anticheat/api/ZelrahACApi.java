@@ -8,6 +8,7 @@ import java.util.Collection;
 import java.util.UUID;
 import java.util.function.BiPredicate;
 import dev.zelrah.anticheat.check.Check;
+import dev.zelrah.anticheat.integration.combatlogx.CombatTagStatus;
 
 public interface ZelrahACApi {
     PlayerSession session(UUID playerId);
@@ -17,4 +18,5 @@ public interface ZelrahACApi {
     void unregisterExemption(String id);
     void registerViolationListener(ViolationListener listener);
     void unregisterViolationListener(ViolationListener listener);
+    CombatTagStatus combatStatus(UUID playerId);
 }

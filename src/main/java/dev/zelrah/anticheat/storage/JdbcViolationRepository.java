@@ -37,7 +37,7 @@ public final class JdbcViolationRepository implements ViolationRepository {
     public void start() throws Exception {
         if (config.type() == DatabaseConfig.Type.SQLITE) Class.forName("org.sqlite.JDBC");
         else Class.forName("com.mysql.cj.jdbc.Driver");
-        connection = DriverManager.getConnection(config.jdbcUrl(sqlitePath), config.username(), config.password());
+        connection = open();
         String primary = config.type() == DatabaseConfig.Type.SQLITE
                 ? "INTEGER PRIMARY KEY AUTOINCREMENT" : "BIGINT PRIMARY KEY AUTO_INCREMENT";
         try (Statement statement = connection.createStatement()) {
@@ -102,7 +102,7 @@ public final class JdbcViolationRepository implements ViolationRepository {
         try {
             Connection old = connection;
             if (old != null) old.close();
-            connection = DriverManager.getConnection(config.jdbcUrl(sqlitePath), config.username(), config.password());
+            connection = open();
         } catch (SQLException reconnectFailure) {
             logger.log(Level.SEVERE, "Database reconnect failed", reconnectFailure);
         }
@@ -113,7 +113,7 @@ public final class JdbcViolationRepository implements ViolationRepository {
         Connection readConnection = null;
         List<StoredViolation> result = new ArrayList<>();
         try {
-            readConnection = DriverManager.getConnection(config.jdbcUrl(sqlitePath), config.username(), config.password());
+            readConnection = open();
             try (PreparedStatement statement = readConnection.prepareStatement("SELECT player_name, check_key, violation_level, confidence, risk, evidence, created_at FROM zelrah_violations WHERE player_uuid=? ORDER BY created_at DESC LIMIT ?")) {
                 statement.setString(1, playerId.toString());
                 statement.setInt(2, Math.max(1, Math.min(limit, 100)));
@@ -154,5 +154,15 @@ public final class JdbcViolationRepository implements ViolationRepository {
 
     private static String truncate(String value, int maximum) {
         return value.length() <= maximum ? value : value.substring(0, maximum);
+    }
+
+    private Connection open() throws SQLException {
+        Connection opened = DriverManager.getConnection(config.jdbcUrl(sqlitePath), config.username(), config.password());
+        if (config.type() == DatabaseConfig.Type.SQLITE) {
+            try (Statement statement = opened.createStatement()) {
+                statement.execute("PRAGMA busy_timeout=5000");
+            }
+        }
+        return opened;
     }
 }
