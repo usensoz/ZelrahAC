@@ -1,4 +1,21 @@
-# ZelrahAC
+<p align="center">
+  <img src="docs/zelrahac-banner.svg" alt="ZelrahAC — packet-first anti-cheat for Paper servers" width="100%">
+</p>
+
+<p align="center">
+  <strong>Evidence-driven detection. Conservative enforcement. Built for server operators.</strong>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Java-21-20262d?style=flat-square" alt="Java 21">
+  <img src="https://img.shields.io/badge/Platform-Paper-20262d?style=flat-square" alt="Paper">
+  <img src="https://img.shields.io/badge/PacketEvents-2.13.0-20262d?style=flat-square" alt="PacketEvents 2.13.0">
+  <img src="https://img.shields.io/badge/License-Commercial-20262d?style=flat-square" alt="Commercial license">
+</p>
+
+<p align="center">
+  <a href="#requirements">Requirements</a> · <a href="#installation">Installation</a> · <a href="#checks">Detection</a> · <a href="#commands">Commands</a> · <a href="#developer-api">Developer API</a>
+</p>
 
 ZelrahAC is an original, packet-first anticheat for Paper servers. It does not contain decompiled commercial code, copied messages, copied configuration layouts, obfuscation, hidden telemetry, remote commands, or license checks. False-positive resistance is treated as more important than aggressive punishment.
 
@@ -10,6 +27,18 @@ ZelrahAC is an original, packet-first anticheat for Paper servers. It does not c
 > **Ticari lisans ve indirme:** Bu deponun herkese açık olması kullanım izni vermez. Yetkili ZelrahAC `.jar`
 > dosyasını, sunucu kullanım hakkını ve desteği edinmek için
 > **[zelrahcompany@gmail.com](mailto:zelrahcompany@gmail.com)** adresine e-posta gönderin.
+
+## At a glance
+
+| Capability | Approach |
+|:--|:--|
+| Movement and combat | Packet-first checks with shared processors |
+| Network resilience | Latency and server-tick-aware evidence |
+| Moderation | Persistent punishments, staff alerts and replay |
+| Privacy | Local storage; opt-in webhooks, no telemetry |
+| Operating modes | Shadow, learning and active enforcement |
+
+---
 
 ## Requirements
 
