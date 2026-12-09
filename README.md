@@ -281,3 +281,7 @@ software. The repository does not distribute an authorized production binary. Co
 downloads require a separate written agreement; contact
 **[zelrahcompany@gmail.com](mailto:zelrahcompany@gmail.com)** and read [`LICENSE`](LICENSE). Third-party dependencies
 retain their own licenses. PacketEvents is a required external plugin and is not shaded into the ZelrahAC jar.
+
+## Support
+
+If you find my work useful, you can support my independent software development on [Buy Me a Coffee](https://buymeacoffee.com/usensoz). Voluntary support does not grant any additional software license rights.
